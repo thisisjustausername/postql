@@ -20,7 +20,7 @@ Requires at least Python 3.11+ though we recommend at least Python 3.12+ in gene
 
 ```python
 from postql import DB
-from postql.types import Answer_Type, Credentials
+from postql.types import ANSWER_TYPE, Credentials
 
 credentials = Credentials(
     user="user",
@@ -34,7 +34,7 @@ db = DB(credentials)
 
 result = db.select(
     table="users",
-    type_of_answer=Answer_Type.LIST_ANSWER,
+    type_of_answer=ANSWER_TYPE.LIST_ANSWER,
     columns=["id", "name", "email"],
     conditions={"id": 1},
     negated_conditions={"email": "test"}
