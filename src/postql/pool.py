@@ -8,8 +8,14 @@ Copyright (c) 2026 Leon Gattermeyer
 from psycopg import Cursor
 from psycopg_pool import ConnectionPool
 
-from .types import Credentials
+from ._internal.credentials import Credentials
 
+
+class PostgresConnectionError(Exception):
+    """
+    Exception raised when a connection to the database cannot be established.
+    """
+    pass # noqa: PIE790
 
 def create_pool(credentials: Credentials, max_connections: int = 100, min_connections: int = 40) -> ConnectionPool:
     """
@@ -36,7 +42,7 @@ def create_pool(credentials: Credentials, max_connections: int = 100, min_connec
     )
 
     if not connection_pool:
-        raise Exception("Creation of connection pool failed")
+        raise PostgresConnectionError("Creation of connection pool failed")
     return connection_pool
 
 

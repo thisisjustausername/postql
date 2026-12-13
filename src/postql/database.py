@@ -15,8 +15,10 @@ import psycopg as pg
 from psycopg import Cursor, sql
 from psycopg.rows import TupleRow
 
+from ._internal.credentials import Credentials
+from ._internal.db_operation_types import ANSWER_TYPE, ORDER
+from ._internal.result import Result
 from .pool import close_pool, create_pool
-from .types import ANSWER_TYPE, ORDER, Credentials, Result
 
 
 class DB:
@@ -65,7 +67,7 @@ class DB:
                 if type_of_answer == ANSWER_TYPE.LIST_ANSWER:
                     return [list(i) for i in cursor.fetchall()]
                 return None
-            except Exception as e:
+            except Exception as e: # noqa: BLE001
                 if commit:
                     conn.rollback()
                 return e

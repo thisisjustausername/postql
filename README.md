@@ -19,8 +19,7 @@ Requires at least Python 3.11+ though we recommend at least Python 3.12+ in gene
 ## Usage
 
 ```python
-from postql import DB
-from postql.types import ANSWER_TYPE, Credentials
+from postql import ANSWER_TYPE, DB, Credentials
 
 credentials = Credentials(
     user="user",
@@ -40,7 +39,7 @@ result = db.select(
     negated_conditions={"email": "test"}
 )
 
-if result.success:
+if result.is_success:
     print(result.data)
 else:
     print(result.error)
