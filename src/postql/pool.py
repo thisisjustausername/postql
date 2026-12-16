@@ -5,7 +5,7 @@ Create pool of database connections.
 Copyright (c) 2026 Leon Gattermeyer
 """
 
-from psycopg import Cursor
+from psycopg import Connection, Cursor
 from psycopg_pool import ConnectionPool
 
 from ._internal.credentials import Credentials
@@ -38,7 +38,8 @@ def create_pool(credentials: Credentials, max_connections: int = 100, min_connec
         "host": credentials.host,
         "port": credentials.port,
         "dbname": credentials.database_name
-        }
+        },
+        connection_class=Connection
     )
 
     if not connection_pool:

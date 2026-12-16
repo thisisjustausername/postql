@@ -23,9 +23,14 @@ class ANSWER_TYPE(str, Enum):
     LIST_ANSWER = "LIST_ANSWER"
 
     @staticmethod
-    def is_valid(value):
+    def is_valid(value: object) -> bool:
         """
         static method to check whether the input value is a valid ANSWER_TYPE attribute
+
+        Args:
+            value (object): value to check
+        Returns:
+            bool: True if value is a valid ANSWER_TYPE attribute, False otherwise
         """
         return value in ANSWER_TYPE._value2member_map_
 
@@ -43,8 +48,13 @@ class ORDER(str, Enum):
     DESC = "DESC"
 
     @staticmethod
-    def is_valid(value):
+    def is_valid(value: object) -> bool:
         """
         static method to check whether the input value is a valid ORDER attribute
+
+        Args:
+            value (object): value to check
+        Returns:
+            bool: True if value is a valid ORDER attribute, False otherwise
         """
         return value in ORDER._value2member_map_

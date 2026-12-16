@@ -68,12 +68,12 @@ class Message:
     details: dict[str, Any] | None = None
     code: int | None = None
 
-    def to_json(self) -> dict:
+    def to_json(self) -> dict[str, str | int | None | dict[str, Any]]:
         """
         Convert the Message object to a JSON-serializable dictionary.
 
         Returns:
-            dict: A dictionary representation of the Message object.
+            dict[str, str | int | None | dict[str, Any]]: A dictionary representation of the Message object.
         """
         return {
             "name": self.name,
@@ -126,8 +126,8 @@ class Response(Generic[T, E]):
         Returns:
             None
         """
-        self._data = success_data if success_data is not None else []
-        self._error = error_data if error_data is not None else []
+        self._data: T | list[Any] = success_data if success_data is not None else []
+        self._error: E | list[Any] = error_data if error_data is not None else []
         self._user_warning = user_warning
         self._status = status
         if status is None:
@@ -200,12 +200,12 @@ class Response(Generic[T, E]):
             self._status == Status.FULL_ERROR or self.status == Status.PARTIAL_SUCCESS
         )
 
-    def to_json(self) -> dict:
+    def to_json(self) -> dict[str, str | int | None | dict[str, Any] | T | list]:
         """
         Convert the Response object to a JSON-serializable dictionary.
 
         Returns:
-            dict: A dictionary representation of the Response object.
+            dict[str, str | int | None | dict[str, Any] | T | list]: A dictionary representation of the Response object.
         """
         return {
             "success_data": self._data,

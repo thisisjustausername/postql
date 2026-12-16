@@ -22,7 +22,22 @@ from .pool import close_pool, create_pool
 
 
 class DB:
-    def __init__(self, credentials: Credentials):
+    """
+    Database class for interacting with a PostgreSQL database.
+    Provides methods for connecting to the database, executing queries, and managing transactions.
+
+    Attributes:
+        credentials (Credentials): Database connection credentials.
+        pool (ConnectionPool): Connection pool for managing multiple database connections.
+    """
+
+    def __init__(self, credentials: Credentials) -> None:
+        """
+        Initializes the DB class with the provided credentials and creates a connection pool.
+
+        Args:
+            credentials (Credentials): Database connection credentials.
+        """
         self.credentials = credentials
         self.pool = create_pool(credentials=credentials)
 
@@ -40,7 +55,7 @@ class DB:
 
     def fetch(
         self,
-        query: sql.Composable,
+        query: sql.Composable | str,
         type_of_answer: ANSWER_TYPE,
         variables: list[Any] | tuple[Any,...] | None = None,
         commit: bool = False
@@ -181,7 +196,7 @@ class DB:
 
         # add specific where condition
         elif specific_where != "":
-            query += sql.SQL(f" WHERE {specific_where}").format(specific_where=sql.Identifier(specific_where)) # type: ignore
+            query += sql.SQL(f" WHERE {specific_where}").format(specific_where=sql.Identifier(specific_where))
             if specific_where.count(" %s") != (
                 len(variables) if variables is not None else 0
             ):
@@ -313,12 +328,12 @@ class DB:
         query = sql.SQL("UPDATE {schema}{table} SET {setter}").format(
             schema=sql.SQL("{schema}.").format(schema=sql.Identifier(schema)) if schema is not None else sql.SQL(""),
             table=sql.Identifier(table),
-            setter=(sql.SQL(specific_set) if specific_set != "" else sql.SQL(", ").join([sql.SQL("{key} = {placeholder}").format(key=sql.Identifier(key), placeholder=sql.Placeholder()) for key in columns])) # type: ignore
+            setter=(sql.SQL(specific_set) if specific_set != "" else sql.SQL(", ").join([sql.SQL("{key} = {placeholder}").format(key=sql.Identifier(key), placeholder=sql.Placeholder()) for key in columns]))
         )
 
         # where part
         if specific_where != "":
-            query += sql.SQL(" WHERE {specific_where}").format(specific_where=sql.SQL(specific_where)) # type: ignore
+            query += sql.SQL(" WHERE {specific_where}").format(specific_where=sql.SQL(specific_where))
         else:
             query += sql.SQL(" WHERE {w}").format(w=sql.SQL(" AND ").join([sql.SQL("{key} = {placeholder}").format(key=sql.Identifier(key), placeholder=sql.Placeholder()) for _, key in enumerate(conditions)]))
 
@@ -395,7 +410,7 @@ class DB:
             Result: result object with data or error
         """
         commit = (query if isinstance(query, str) else query.as_string()).startswith("SELECT") is False
-        data = self.fetch(query=query, type_of_answer=type_of_answer, variables=variables, commit=commit) # type: ignore
+        data = self.fetch(query=query, type_of_answer=type_of_answer, variables=variables, commit=commit)
 
         if isinstance(data, Exception):
             return Result(error=data, stack_trace=traceback.format_exc())
@@ -419,7 +434,7 @@ class DB:
         return Result(data=data[0] if data is not None else None)
 
 
-    def close(self, cursor: Cursor):
+    def close(self, cursor: Cursor) -> None:
         """
         closes the current cursor
 
@@ -432,14 +447,14 @@ class DB:
             conn.close()
 
 
-    def shutdown(self):
+    def shutdown(self) -> None:
         """
         closes the connection pool
         """
         close_pool(self.pool)
 
 
-def close(cursor: Cursor):
+def close(cursor: Cursor) -> None:
     """
     closes the current cursor
 
